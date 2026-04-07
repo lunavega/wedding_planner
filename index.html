@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wedding Budget Planner</title>
+  <style>
+    :root{
+      --bg1:#f8faf7;
+      --bg2:#eef5ef;
+      --card:#ffffffcc;
+      --text:#33413b;
+      --muted:#6f7d76;
+      --line:#d8e2db;
+      --shadow:0 12px 30px rgba(68,88,76,.08);
+      --accent:#8fae95;
+      --accent-2:#dfe9e0;
+      --accent-3:#6f8a74;
+      --danger:#c56f6f;
+      --warn:#e3a869;
+      --success:#7ea37d;
+      --radius:18px;
+      --radius-sm:12px;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      font-family:var(--font-sans);
+      color:var(--text);
+      background:
+        radial-gradient(circle at top left, #ffffff 0%, transparent 30%),
+        linear-gradient(180deg,var(--bg1),var(--bg2));
+      min-height:100vh;
+    }
+    a{color:var(--accent-3)}
+    button,input,select,textarea{
+      font:inherit;
+    }
+    .app{
+      max-width:1400px;
+      margin:0 auto;
+      padding:20px 16px 48px;
+    }
+    .topbar{
+      background:var(--card);
+      backdrop-filter: blur(10px);
+      border:1px solid var(--line);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      padding:18px;
+      position:sticky;
+      top:10px;
+      z-index:50;
+    }
+    .topbar-grid{
+      display:grid;
+      grid-template-columns:2fr 1fr 1fr 1fr;
+      gap:14px;
+      align-items:end;
+    }
+    .title-wrap h1{
+      font-family:var(--font-serif);
+      font-size:clamp(1.7rem, 2vw, 2.4rem);
+      margin:0 0 6px;
+      font-weight:600;
+      letter-spacing:.2px;
+    }
+    .eyebrow{
+      color:var(--muted);
+      font-size:.95rem;
+    }
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width:0;
+    }
+    .field label{
+      color:var(--muted);
+      font-size:.9rem;
+    }
+    .field input,.field select,.field textarea{
+      width:100%;
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--text);
+      border-radius:14px;
+      padding:10px 12px;
+      outline:none;
+    }
+    .field textarea{min-height:82px;resize:vertical}
+    .field input:focus,.field select:focus,.field textarea:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+    .swatches{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      flex-wrap:wrap;
+      padding-top:2px;
+    }
+    .swatch{
+      width:26px;height:26px;border-radius:999px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);
+      cursor:pointer;
+    }
+    .swatch[aria-pressed="true"]{box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent)}
+    .tabs{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin:18px 0 20px;
+    }
+    .tab{
+      border:none;
+      background:#ffffffd8;
+      color:var(--text);
+      border-radius:999px;
+      padding:10px 14px;
+      box-shadow:var(--shadow);
+      border:1px solid var(--line);
+      cursor:pointer;
+    }
+    .tab.active{
+      background:var(--accent);
+      color:#fff;
+      border-color:var(--accent);
+    }
+    .panel{display:none}
+    .panel.active{display:block}
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    .section-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .section-title h2,.section-title h3{
+      font-family:var(--font-serif);
+      margin:0;
+      font-weight:600;
+    }
+    .section-title p{
+      margin:4px 0 0;
+      color:var(--muted);
+    }
+    .grid{
+      display:grid;
+      gap:16px;
+    }
+    .grid.cards-5{grid-template-columns:repeat(5,minmax(160px,1fr))}
+    .grid.cards-4{grid-template-columns:repeat(4,minmax(180px,1fr))}
+    .grid.cards-3{grid-template-columns:repeat(3,minmax(220px,1fr))}
+    .grid.cards-2{grid-template-columns:repeat(2,minmax(260px,1fr))}
+    .stat{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:14px;
+    }
+    .stat .label{color:var(--muted);font-size:.9rem;margin-bottom:8px}
+    .stat .value{font-size:1.5rem;font-weight:700;line-height:1.2}
+    .subtle{
+      color:var(--muted);
+      font-size:.95rem;
+    }
+    .toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+    }
+    .btn{
+      border:none;
+      background:var(--accent);
+      color:#fff;
+      border-radius:999px;
+      padding:10px 14px;
+      cursor:pointer;
+      box-shadow:var(--shadow);
+    }
+    .btn.secondary{
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--line);
+      box-shadow:none;
+    }
+    .btn.danger{background:var(--danger)}
+    .btn.small{
+      padding:8px 11px;
+      font-size:.92rem;
+    }
+    .banner{
+      margin:0 0 14px;
+      padding:12px 14px;
+      border-radius:16px;
+      display:none;
+      border:1px solid #f0d3d3;
+      background:#fff4f4;
+      color:#7c4b4b;
+    }
+    .banner.show{display:block}
+    .table-wrap{
+      overflow:auto;
+      border:1px solid var(--line);
+      border-radius:18px;
+      background:#fff;
+    }
+    table{
+      border-collapse:separate;
+      border-spacing:0;
+      min-width:100%;
+      width:max-content;
+      background:#fff;
+    }
+    th,td{
+      padding:10px;
+      border-bottom:1px solid #edf2ee;
+      vertical-align:top;
+      text-align:left;
+    }
+    th{
+      position:sticky;
+      top:0;
+      background:#f8fbf9;
+      z-index:1;
+      color:#56675f;
+      font-size:.92rem;
+    }
+    td input, td select, td textarea{
+      width:100%;
+      border:1px solid #dde6df;
+      border-radius:10px;
+      padding:8px 10px;
+      background:#fff;
+      min-width:90px;
+    }
+    td textarea{min-height:44px}
+    tr:hover td{background:#fcfefd}
+    .readonly{
+      color:#4f6259;
+      font-weight:600;
+      white-space:nowrap;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      border-radius:999px;
+      padding:6px 10px;
+      border:1px solid var(--line);
+      background:#fff;
+      white-space:nowrap;
+    }
+    .pill-dot{
+      width:10px;height:10px;border-radius:999px;display:inline-block;border:1px solid rgba(0,0,0,.06)
+    }
+    .muted-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      color:var(--muted);
+      font-size:.94rem;
+      margin-top:8px;
+    }
+    .seating-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:14px;
+    }
+    .table-card{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:14px;
+      min-height:180px;
+    }
+    .table-card h4{
+      margin:0 0 10px;
+      font-family:var(--font-serif);
+      font-size:1.1rem;
+    }
+    .guest-chip{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      padding:8px 10px;
+      border:1px solid #ebf0ec;
+      border-radius:12px;
+      margin-bottom:8px;
+      background:#fbfdfb;
+      font-size:.95rem;
+    }
+    .guest-chip small{color:var(--muted)}
+    .comparison-table td:first-child,
+    .comparison-table th:first-child{
+      position:sticky;left:0;background:#fff;z-index:1
+    }
+    .comparison-table th:first-child{background:#f8fbf9;z-index:2}
+    .note-box{
+      background:#fff;
+      border:1px dashed var(--line);
+      border-radius:18px;
+      padding:14px;
+      color:var(--muted);
+    }
+    .overdue{
+      outline:2px solid color-mix(in srgb, var(--danger) 45%, transparent);
+      outline-offset:-2px;
+      background:#fff6f6;
+    }
+    .footer-space{height:20px}
+    @media (max-width:1100px){
+      .topbar-grid{grid-template-columns:1fr 1fr}
+      .grid.cards-5{grid-template-columns:repeat(2,minmax(160px,1fr))}
+      .grid.cards-4{grid-template-columns:repeat(2,minmax(180px,1fr))}
+      .grid.cards-3,.grid.cards-2{grid-template-columns:1fr}
+    }
+    @media (max-width:700px){
+      .topbar-grid{grid-template-columns:1fr}
+      .app{padding:14px 12px 34px}
+      .topbar{padding:14px}
+      .grid.cards-5,.grid.cards-4{grid-template-columns:1fr}
+      .tabs{gap:8px}
+      .tab{padding:9px 12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="saveBanner" class="banner" role="status" aria-live="polite"></div>
+
+    <header class="topbar">
+      <div class="topbar-grid">
+        <div class="title-wrap">
+          <div class="eyebrow">A calm, offline, single-file planner with local auto-save</div>
+          <h1>Wedding Budget Planner</h1>
+          <div class="subtle" id="headerSummary">Everything saves automatically on this device.</div>
+        </div>
+
+        <div class="field">
+          <label for="partner1">Partner 1</label>
+          <input id="partner1" type="text" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="partner2">Partner 2</label>
+          <input id="partner2" type="text" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="weddingDate">Wedding Date</label>
+          <input id="weddingDate" type="date" />
+        </div>
+
+        <div class="field">
+          <label for="globalCurrency">Currency</label>
+          <select id="globalCurrency"></select>
+        </div>
+
+        <div class="field">
+          <label>Theme</label>
+          <div class="swatches" id="themeSwatches" role="group" aria-label="Theme swatches"></div>
+        </div>
+
+        <div class="field">
+          <label>Last Saved</label>
+          <div class="pill"><span>💾</span><span id="lastSavedLabel">Not saved yet</span></div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs" aria-label="Planner sections"></nav>
+
+    <main id="panels">
+      <section id="panel-dashboard" class="panel"></section>
+      <section id="panel-planner" class="panel"></section>
+      <section id="panel-guest-list" class="panel"></section>
+      <section id="panel-seating" class="panel"></section>
+      <section id="panel-gift-list" class="panel"></section>
+      <section id="panel-to-do-list" class="panel"></section>
+      <section id="panel-venue-comparison" class="panel"></section>
+      <section id="panel-schedule" class="panel"></section>
+      <section id="panel-categories" class="panel"></section>
+      <section id="panel-how-to" class="panel"></section>
+    </main>
+    <div class="footer-space"></div>
+  </div>
+
+  <script>
+    (function(){
+      'use strict';
+
+      const STORAGE_KEY = 'weddingPlannerState_v1';
+      const BACKUP_KEY = 'weddingPlannerState_backup';
+      const SAVE_DELAY = 420;
+      const ROUTES = [
+        { hash: '#dashboard', key: 'dashboard', label: '🌿 Dashboard' },
+        { hash: '#planner', key: 'planner', label: '💸 Planner' },
+        { hash: '#guest-list', key: 'guest-list', label: '💌 Guest List' },
+        { hash: '#seating', key: 'seating', label: '🪑 Seating' },
+        { hash: '#gift-list', key: 'gift-list', label: '🎁 Gift List' },
+        { hash: '#to-do-list', key: 'to-do-list', label: '✅ To Do' },
+        { hash: '#venue-comparison', key: 'venue-comparison', label: '🏛 Venue Compare' },
+        { hash: '#schedule', key: 'schedule', label: '🕰 Schedule' },
+        { hash: '#categories', key: 'categories', label: '🏷 Categories' },
+        { hash: '#how-to', key: 'how-to', label: '❔ How To' }
+      ];
+      const CURRENCIES = ['USD','EUR','GBP','CAD','AUD'];
+      const GUEST_OF_OPTIONS = ['Bride','Groom','Both'];
+      const RSVP_OPTIONS = ['Yes','No','Pending'];
+      const STATUS_OPTIONS = ['Not Started','In Progress','Done'];
+      const THEME_OPTIONS = [
+        { id: 'sage', accent: '#8fae95', bg1:'#f8faf7', bg2:'#eef5ef' },
+        { id: 'rose', accent: '#c99aa3', bg1:'#fff8fa', bg2:'#f8ecef' },
+        { id: 'lavender', accent: '#9f98c9', bg1:'#faf9ff', bg2:'#f0effa' },
+        { id: 'sand', accent: '#b59d7a', bg1:'#fcfaf7', bg2:'#f4efe7' },
+        { id: 'sky', accent: '#8fb4c4', bg1:'#f7fbfd', bg2:'#edf5f8' }
+      ];
+      const VENUE_ATTRS = [
+        { key:'venue', label:'Venue' },
+        { key:'location', label:'Location' },
+        { key:'link', label:'Link' },
+        { key:'capacity', label:'Capacity' },
+        { key:'availability', label:'Availability' },
+        { key:'contact', label:'Contact' },
+        { key:'score', label:'Score (1–10)' }
+      ];
+
+      const qs = (sel, root=document) => root.querySelector(sel);
+      const qsa = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+      function el(tag, props, ...children){
+        const node = document.createElement(tag);
+        if (props) {
+          Object.keys(props).forEach(key => {
+            const value = props[key];
+            if (value === null || value === undefined) return;
+            if (key === 'className') node.className = value;
+            else if (key === 'text') node.textContent = value;
+            else if (key === 'htmlFor') node.htmlFor = value;
+            else if (key === 'dataset' && typeof value === 'object') {
+              Object.keys(value).forEach(k => { node.dataset[k] = value[k]; });
+            } else if (key === 'style' && typeof value === 'object') {
+              Object.assign(node.style, value);
+            } else if (key.startsWith('on') && typeof value === 'function') {
+              node.addEventListener(key.slice(2).toLowerCase(), value);
+            } else if (key in node && key !== 'list') {
+              try { node[key] = value; } catch(_){}
+            } else {
+              node.setAttribute(key, String(value));
+            }
+          });
+        }
+        children.flat().forEach(child => {
+          if (child === null || child === undefined) return;
+          if (typeof child === 'string' || typeof child === 'number') node.appendChild(document.createTextNode(String(child)));
+          else node.appendChild(child);
+        });
+        return node;
+      }
+
+      function deepClone(obj){
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function uid(prefix){
+        return prefix + '_' + Math.random().toString(36).slice(2,10);
+      }
+
+      function todayISO(){
+        const d = new Date();
+        const yr = d.getFullYear();
+        const mo = String(d.getMonth()+1).padStart(2,'0');
+        const da = String(d.getDate()).padStart(2,'0');
+        return yr + '-' + mo + '-' + da;
+      }
+
+      function trimString(v){
+        return typeof v === 'string' ? v.trim() : '';
+      }
+
+      function safeNumber(v){
+        const n = Number(v);
+        if (!Number.isFinite(n) || n < 0) return 0;
+        return Math.round(n * 100) / 100;
+      }
+
+      function safeInteger(v){
+        const n = Math.floor(Number(v));
+        if (!Number.isFinite(n) || n < 0) return 0;
+        return n;
+      }
+
+      function safeDate(v){
+        const s = trimString(v);
+        return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+      }
+
+      function safeTime(v){
+        const s = trimString(v);
+        return /^\d{2}:\d{2}$/.test(s) ? s : '';
+      }
+
+      function formatCurrency(n){
+        const currency = state.settings.currency || 'USD';
+        try {
+          return new Intl.NumberFormat(undefined, {
+            style: 'currency',
+            currency,
+            maximumFractionDigits: 2
+          }).format(Number(n) || 0);
+        } catch(_) {
+          return currency + ' ' + ((Number(n) || 0).toFixed(2));
+        }
+      }
+
+      function formatPercent(n){
+        const value = Number.isFinite(n) ? n : 0;
+        return (value * 100).toFixed(1) + '%';
+      }
+
+      function formatDatePretty(iso){
+        if (!iso) return '—';
+        const d = new Date(iso + 'T00:00:00');
+        if (Number.isNaN(d.getTime())) return '—';
+        return d.toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
+      }
+
+      function formatDateTime(iso){
+        if (!iso) return 'Not saved yet';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return 'Not saved yet';
+        return d.toLocaleString(undefined, { dateStyle:'medium', timeStyle:'short' });
+      }
+
+      function calcPlannerTotals(){
+        const rows = state.planner;
+        const totalBudget = rows.reduce((sum,row)=>sum + safeNumber(row.budget),0);
+        const totalSpend = rows.reduce((sum,row)=>sum + safeNumber(row.actual),0);
+        const paidSoFar = rows.reduce((sum,row)=>sum + safeNumber(row.paidSoFar),0);
+        return {
+          totalBudget,
+          totalSpend,
+          paidSoFar,
+          leftOfBudget: Math.max(0, totalBudget - totalSpend),
+          percentSpent: totalBudget > 0 ? totalSpend / totalBudget : 0
+        };
+      }
+
+      function calcGuestSummary(){
+        const byGuestOf = { Bride:{count:0,people:0}, Groom:{count:0,people:0}, Both:{count:0,people:0} };
+        const rsvp = { Yes:0, No:0, Pending:0 };
+        let totalInvitedPeople = 0;
+        state.guestList.forEach(row => {
+          const noPeople = Math.max(1, safeInteger(row.noOfPeople) || 1);
+          totalInvitedPeople += noPeople;
+          const guestOf = GUEST_OF_OPTIONS.includes(row.guestOf) ? row.guestOf : 'Both';
+          byGuestOf[guestOf].count += 1;
+          byGuestOf[guestOf].people += noPeople;
+          const rs = RSVP_OPTIONS.includes(row.rsvp) ? row.rsvp : 'Pending';
+          rsvp[rs] += noPeople;
+        });
+        return { byGuestOf, rsvp, totalInvitedPeople };
+      }
+
+      function calcGiftTotal(){
+        return state.giftList.reduce((sum,row)=>sum + safeNumber(row.price),0);
+      }
+
+      function calcCountdown(){
+        const iso = state.settings.weddingDate;
+        if (!iso) return 'Set your wedding date to see the countdown.';
+        const target = new Date(iso + 'T00:00:00');
+        if (Number.isNaN(target.getTime())) return 'Set your wedding date to see the countdown.';
+        const now = new Date();
+        now.setHours(0,0,0,0);
+        const diffMs = target.getTime() - now.getTime();
+        const diffDays = Math.ceil(diffMs / 86400000);
+        if (diffDays > 1) return diffDays + ' days to go';
+        if (diffDays === 1) return '1 day to go';
+        if (diffDays === 0) return 'It’s wedding day ✨';
+        return Math.abs(diffDays) + ' days since your wedding';
+      }
+
+      function parseTimeValue(v){
+        if (!/^\d{2}:\d{2}$/.test(v || '')) return 999999;
+        const parts = v.split(':').map(Number);
+        return parts[0] * 60 + parts[1];
+      }
+
+      function getCategoryColor(name){
+        const cat = state.categories.find(c => c.name === name);
+        return cat ? cat.color : '#d9e4dc';
+      }
+
+      function defaultCategories(){
+        return [
+          ['Attire','#FF6699'], ['Beauty','#F76B6A'], ['Church/Venue','#BFBFBF'], ['Decoration','#F37021'],
+          ['Entertainment','#FFEBAF'], ['Flowers','#18C971'], ['Food & Drink','#8AAAFD'], ['Gifts/Favours','#E1FF67'],
+          ['Honeymoon','#0994D3'], ['Hotel','#F1F2F2'], ['Insurance','#057D40'], ['Photography','#7C66AD'],
+          ['Registry','#9999FF'], ['Rings','#FFE699'], ['Services','#A9D18E'], ['Stationery','#FBE5D6'],
+          ['Transportation','#92D050'], ['Venue','#CCECFF'], ['Miscellaneous','#FBFF69']
+        ].map(([name,color]) => ({ id: uid('cat'), name, color }));
+      }
+
+      function defaultState(){
+        return {
+          version: 1,
+          meta: {
+            lastSavedAt: '',
+            lastLoadedSource: 'defaults'
+          },
+          settings: {
+            partner1: 'Alex',
+            partner2: 'Jamie',
+            weddingDate: '',
+            currency: 'USD',
+            themeId: 'sage'
+          },
+          planner: [
+            {
+              id: uid('plan'),
+              description: 'Ceremony venue deposit',
+              type: 'Venue',
+              vendorName: 'Garden House',
+              contact: 'events@gardenhouse.com',
+              website: 'https://example.com',
+              dueDate: '',
+              paidDate: '',
+              paidInFull: false,
+              budget: 4500,
+              paidSoFar: 1500,
+              actual: 4500
+            },
+            {
+              id: uid('plan'),
+              description: 'Photography package',
+              type: 'Photography',
+              vendorName: 'North Studio',
+              contact: 'Maya',
+              website: '',
+              dueDate: '',
+              paidDate: '',
+              paidInFull: false,
+              budget: 2800,
+              paidSoFar: 800,
+              actual: 2600
+            }
+          ],
+          guestList: [
+            { id: uid('guest'), guests:'Taylor Family', noOfPeople:4, guestOf:'Both', address:'12 Rose Lane', inviteSent:'', rsvp:'Pending', dietary:'Vegetarian', notes:'Cousins', tableNo:1 },
+            { id: uid('guest'), guests:'Priya Shah', noOfPeople:1, guestOf:'Bride', address:'', inviteSent:'', rsvp:'Yes', dietary:'', notes:'College friend', tableNo:2 },
+            { id: uid('guest'), guests:'Ethan Moore', noOfPeople:2, guestOf:'Groom', address:'', inviteSent:'', rsvp:'No', dietary:'', notes:'Work friend', tableNo:'' }
+          ],
+          giftList: [
+            { id: uid('gift'), gift:'Coffee machine', shop:'Maison', link:'', price:180, guest:'Taylor Family', comment:'Registry pick' }
+          ],
+          todoList: [
+            { id: uid('todo'), timeBeforeWedding:'6 months', item:'Book florist', toDoBy:'', status:'In Progress', completedDate:'' },
+            { id: uid('todo'), timeBeforeWedding:'1 month', item:'Final seating chart', toDoBy:'', status:'Not Started', completedDate:'' }
+          ],
+          venueComparison: Array.from({length:6}, (_,i)=>({
+            id: uid('venue'),
+            label: String.fromCharCode(65+i),
+            venue: '',
+            location: '',
+            link: '',
+            capacity: '',
+            availability: '',
+            contact: '',
+            score: i === 0 ? 8 : ''
+          })),
+          schedule: [
+            { id: uid('sched'), time:'14:00', duration:'30 min', description:'Ceremony begins', location:'Rose Garden' },
+            { id: uid('sched'), time:'17:30', duration:'2 hrs', description:'Dinner reception', location:'Glass Hall' }
+          ],
+          categories: defaultCategories()
+        };
+      }
+
+      function normalizePlannerRow(row){
+        return {
+          id: trimString(row.id) || uid('plan'),
+          description: trimString(row.description),
+          type: trimString(row.type),
+          vendorName: trimString(row.vendorName),
+          contact: trimString(row.contact),
+          website: trimString(row.website),
+          dueDate: safeDate(row.dueDate),
+          paidDate: safeDate(row.paidDate),
+          paidInFull: !!row.paidInFull,
+          budget: safeNumber(row.budget),
+          paidSoFar: safeNumber(row.paidSoFar),
+          actual: safeNumber(row.actual)
+        };
+      }
+
+      function normalizeGuestRow(row){
+        let guestOf = trimString(row.guestOf);
+        if (!GUEST_OF_OPTIONS.includes(guestOf)) guestOf = 'Both';
+        let rsvp = trimString(row.rsvp);
+        if (!RSVP_OPTIONS.includes(rsvp)) rsvp = 'Pending';
+        const t = row.tableNo === '' || row.tableNo === null || row.tableNo === undefined ? '' : safeInteger(row.tableNo);
+        return {
+          id: trimString(row.id) || uid('guest'),
+          guests: trimString(row.guests),
+          noOfPeople: Math.max(1, safeInteger(row.noOfPeople) || 1),
+          guestOf,
+          address: trimString(row.address),
+          inviteSent: safeDate(row.inviteSent) || trimString(row.inviteSent),
+          rsvp,
+          dietary: trimString(row.dietary),
+          notes: trimString(row.notes),
+          tableNo: (t >= 1 && t <= 24) ? t : ''
+        };
+      }
+
+      function normalizeGiftRow(row){
+        return {
+          id: trimString(row.id) || uid('gift'),
+          gift: trimString(row.gift),
+          shop: trimString(row.shop),
+          link: trimString(row.link),
+          price: safeNumber(row.price),
+          guest: trimString(row.guest),
+          comment: trimString(row.comment)
+        };
+      }
+
+      function normalizeTodoRow(row){
+        let status = trimString(row.status);
+        if (!STATUS_OPTIONS.includes(status)) status = 'Not Started';
+        return {
+          id: trimString(row.id) || uid('todo'),
+          timeBeforeWedding: trimString(row.timeBeforeWedding),
+          item: trimString(row.item),
+          toDoBy: safeDate(row.toDoBy),
+          status,
+          completedDate: safeDate(row.completedDate)
+        };
+      }
+
+      function normalizeVenueItem(item, idx){
+        const score = item.score === '' ? '' : Math.min(10, safeNumber(item.score));
+        return {
+          id: trimString(item.id) || uid('venue'),
+          label: trimString(item.label) || String.fromCharCode(65+idx),
+          venue: trimString(item.venue),
+          location: trimString(item.location),
+          link: trimString(item.link),
+          capacity: trimString(item.capacity),
+          availability: trimString(item.availability),
+          contact: trimString(item.contact),
+          score
+        };
+      }
+
+      function normalizeScheduleRow(row){
+        return {
+          id: trimString(row.id) || uid('sched'),
+          time: safeTime(row.time),
+          duration: trimString(row.duration),
+          description: trimString(row.description),
+          location: trimString(row.location)
+        };
+      }
+
+      function normalizeCategoryRow(row){
+        const raw = trimString(row.color || '').toUpperCase();
+        const color = /^#[0-9A-F]{6}$/.test(raw) ? raw : '#CFE0D4';
+        return {
+          id: trimString(row.id) || uid('cat'),
+          name: trimString(row.name),
+          color
+        };
+      }
+
+      function normalizeState(raw){
+        const base = defaultState();
+        const stateIn = raw && typeof raw === 'object' ? raw : {};
+        const settings = stateIn.settings && typeof stateIn.settings === 'object' ? stateIn.settings : {};
+        const currency = CURRENCIES.includes(settings.currency) ? settings.currency : base.settings.currency;
+        const themeId = THEME_OPTIONS.some(t => t.id === settings.themeId) ? settings.themeId : base.settings.themeId;
+        return {
+          version: 1,
+          meta: {
+            lastSavedAt: safeDate(settings.lastSavedAt) || trimString(stateIn.meta && stateIn.meta.lastSavedAt),
+            lastLoadedSource: trimString(stateIn.meta && stateIn.meta.lastLoadedSource) || 'loaded'
+          },
+          settings: {
+            partner1: trimString(settings.partner1 || base.settings.partner1),
+            partner2: trimString(settings.partner2 || base.settings.partner2),
+            weddingDate: safeDate(settings.weddingDate),
+            currency,
+            themeId
+          },
+          planner: Array.isArray(stateIn.planner) ? stateIn.planner.map(normalizePlannerRow) : base.planner.map(normalizePlannerRow),
+          guestList: Array.isArray(stateIn.guestList) ? stateIn.guestList.map(normalizeGuestRow) : base.guestList.map(normalizeGuestRow),
+          giftList: Array.isArray(stateIn.giftList) ? stateIn.giftList.map(normalizeGiftRow) : base.giftList.map(normalizeGiftRow),
+          todoList: Array.isArray(stateIn.todoList) ? stateIn.todoList.map(normalizeTodoRow) : base.todoList.map(normalizeTodoRow),
+          venueComparison: (Array.isArray(stateIn.venueComparison) ? stateIn.venueComparison : base.venueComparison).slice(0,6).map(normalizeVenueItem),
+          schedule: (Array.isArray(stateIn.schedule) ? stateIn.schedule : base.schedule).map(normalizeScheduleRow).sort((a,b)=>parseTimeValue(a.time)-parseTimeValue(b.time)),
+          categories: (Array.isArray(stateIn.categories) && stateIn.categories.length ? stateIn.categories : base.categories).map(normalizeCategoryRow)
+        };
+      }
+
+      function loadState(){
+        const main = localStorage.getItem(STORAGE_KEY);
+        const backup = localStorage.getItem(BACKUP_KEY);
+        if (main) {
+          try {
+            const parsed = JSON.parse(main);
+            const normalized = normalizeState(parsed);
+            normalized.meta.lastLoadedSource = 'main';
+            return normalized;
+          } catch(_) {}
+        }
+        if (backup) {
+          try {
+            const parsed = JSON.parse(backup);
+            const normalized = normalizeState(parsed);
+            normalized.meta.lastLoadedSource = 'backup';
+            return normalized;
+          } catch(_) {}
+        }
+        const fresh = normalizeState(defaultState());
+        fresh.meta.lastLoadedSource = 'defaults';
+        return fresh;
+      }
+
+      function showBanner(msg){
+        const banner = qs('#saveBanner');
+        banner.textContent = msg;
+        banner.classList.add('show');
+      }
+
+      function hideBanner(){
+        const banner = qs('#saveBanner');
+        banner.classList.remove('show');
+        banner.textContent = '';
+      }
+
+      function persistState(){
+        hideBanner();
+        try {
+          const payload = deepClone(state);
+          payload.meta.lastSavedAt = new Date().toISOString();
+          const serialized = JSON.stringify(payload);
+          localStorage.setItem(BACKUP_KEY, serialized);
+          localStorage.setItem(STORAGE_KEY, serialized);
+          state.meta.lastSavedAt = payload.meta.lastSavedAt;
+          updateHeader();
+          return true;
+        } catch(err) {
+          showBanner('Saving failed on this device. Your latest edits may not be fully stored. Try exporting a backup JSON now.');
+          return false;
+        }
+      }
+
+      let saveTimer = null;
+      function scheduleSave(){
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          persistState();
+        }, SAVE_DELAY);
+      }
+
+      function applyTheme(themeId){
+        const theme = THEME_OPTIONS.find(t => t.id === themeId) || THEME_OPTIONS[0];
+        document.documentElement.style.setProperty('--accent', theme.accent);
+        document.documentElement.style.setProperty('--accent-2', theme.bg2);
+        document.documentElement.style.setProperty('--accent-3', mixColor(theme.accent, '#385144', .45));
+        document.documentElement.style.setProperty('--bg1', theme.bg1);
+        document.documentElement.style.setProperty('--bg2', theme.bg2);
+        renderThemeSwatches();
+      }
+
+      function mixColor(hex1, hex2, ratio){
+        const a = hex1.replace('#','');
+        const b = hex2.replace('#','');
+        const n = (hex) => [parseInt(hex.slice(0,2),16), parseInt(hex.slice(2,4),16), parseInt(hex.slice(4,6),16)];
+        const [r1,g1,b1] = n(a);
+        const [r2,g2,b2] = n(b);
+        const r = Math.round(r1 * (1-ratio) + r2 * ratio);
+        const g = Math.round(g1 * (1-ratio) + g2 * ratio);
+        const b3 = Math.round(b1 * (1-ratio) + b2 * ratio);
+        return '#' + [r,g,b3].map(v=>v.toString(16).padStart(2,'0')).join('');
+      }
+
+      function updateHeader(){
+        qs('#partner1').value = state.settings.partner1;
+        qs('#partner2').value = state.settings.partner2;
+        qs('#weddingDate').value = state.settings.weddingDate;
+        qs('#globalCurrency').value = state.settings.currency;
+        qs('#lastSavedLabel').textContent = formatDateTime(state.meta.lastSavedAt);
+        const headerSummary = state.settings.partner1 || state.settings.partner2
+          ? [state.settings.partner1, state.settings.partner2].filter(Boolean).join(' & ') + ' · ' + calcCountdown()
+          : calcCountdown();
+        qs('#headerSummary').textContent = headerSummary;
+      }
+
+      function buildGlobalControls(){
+        const currencySelect = qs('#globalCurrency');
+        currencySelect.replaceChildren(...CURRENCIES.map(code => el('option', { value: code, text: code })));
+
+        currencySelect.addEventListener('change', (e)=>{
+          state.settings.currency = e.target.value;
+          scheduleSave();
+          renderAll();
+        });
+        qs('#partner1').addEventListener('input', (e)=>{
+          state.settings.partner1 = trimString(e.target.value);
+          scheduleSave();
+          updateHeader();
+        });
+        qs('#partner2').addEventListener('input', (e)=>{
+          state.settings.partner2 = trimString(e.target.value);
+          scheduleSave();
+          updateHeader();
+        });
+        qs('#weddingDate').addEventListener('change', (e)=>{
+          state.settings.weddingDate = safeDate(e.target.value);
+          scheduleSave();
+          renderAll();
+        });
+      }
+
+      function renderThemeSwatches(){
+        const wrap = qs('#themeSwatches');
+        wrap.replaceChildren();
+        THEME_OPTIONS.forEach(theme => {
+          const btn = el('button', {
+            type:'button',
+            className:'swatch',
+            title:theme.id,
+            'aria-pressed': String(state.settings.themeId === theme.id),
+            onClick: () => {
+              state.settings.themeId = theme.id;
+              applyTheme(theme.id);
+              scheduleSave();
+            }
+          });
+          btn.style.background = theme.accent;
+          wrap.appendChild(btn);
+        });
+      }
+
+      function buildTabs(){
+        const tabs = qs('#tabs');
+        tabs.replaceChildren(...ROUTES.map(route => el('button', {
+          type:'button',
+          className:'tab',
+          text: route.label,
+          dataset:{ hash: route.hash },
+          onClick: ()=> { location.hash = route.hash; }
+        })));
+      }
+
+      function currentHash(){
+        return ROUTES.some(r=>r.hash===location.hash) ? location.hash : '#dashboard';
+      }
+
+      function handleRoute(){
+        const activeHash = currentHash();
+        qsa('.tab').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.hash === activeHash);
+        });
+        ROUTES.forEach(route => {
+          const panel = qs('#panel-' + route.key);
+          panel.classList.toggle('active', route.hash === activeHash);
+        });
+      }
+
+      function statCard(label, value, subtitle){
+        const card = el('div', { className:'stat' },
+          el('div', { className:'label', text: label }),
+          el('div', { className:'value', text: value }),
+          subtitle ? el('div', { className:'subtle', text: subtitle }) : null
+        );
+        return card;
+      }
+
+      function sectionShell(title, subtitle, tools){
+        return el('div', { className:'section-title' },
+          el('div', null,
+            el('h2', { text:title }),
+            subtitle ? el('p', { text:subtitle }) : null
+          ),
+          tools || null
+        );
+      }
+
+      function makeTextInput(value, onChange, opts){
+        return el('input', {
+          type: (opts && opts.type) || 'text',
+          value: value || '',
+          min: opts && opts.min !== undefined ? opts.min : null,
+          max: opts && opts.max !== undefined ? opts.max : null,
+          step: opts && opts.step !== undefined ? opts.step : null,
+          onInput: onChange,
+          onChange: onChange
+        });
+      }
+
+      function makeSelect(value, options, onChange){
+        const select = el('select', { onChange });
+        options.forEach(opt => {
+          select.appendChild(el('option', { value: opt, text: opt }));
+        });
+        select.value = value;
+        return select;
+      }
+
+      function makeCheckbox(checked, onChange){
+        return el('input', { type:'checkbox', checked: !!checked, onChange });
+      }
+
+      function deleteRow(listKey, id){
+        state[listKey] = state[listKey].filter(row => row.id !== id);
+        scheduleSave();
+        renderAll();
+      }
+
+      function addRow(listKey){
+        if (listKey === 'planner') state.planner.push(normalizePlannerRow({ id:uid('plan'), paidInFull:false }));
+        if (listKey === 'guestList') state.guestList.push(normalizeGuestRow({ id:uid('guest'), noOfPeople:1, guestOf:'Both', rsvp:'Pending' }));
+        if (listKey === 'giftList') state.giftList.push(normalizeGiftRow({ id:uid('gift') }));
+        if (listKey === 'todoList') state.todoList.push(normalizeTodoRow({ id:uid('todo'), status:'Not Started' }));
+        if (listKey === 'schedule') state.schedule.push(normalizeScheduleRow({ id:uid('sched') }));
+        scheduleSave();
+        renderAll();
+      }
+
+      function renderDashboard(){
+        const panel = qs('#panel-dashboard');
+        panel.replaceChildren();
+
+        const totals = calcPlannerTotals();
+        const guestSummary = calcGuestSummary();
+
+        const topStats = el('div', { className:'grid cards-5' },
+          statCard('Total Budget', formatCurrency(totals.totalBudget)),
+          statCard('Total Spend', formatCurrency(totals.totalSpend)),
+          statCard('Paid So Far', formatCurrency(totals.paidSoFar)),
+          statCard('Left of Budget', formatCurrency(totals.leftOfBudget)),
+          statCard('% of Budget Spent', formatPercent(totals.percentSpent))
+        );
+
+        const countdownCard = el('div', { className:'card' },
+          sectionShell('Overview', 'A gentle snapshot of your plan'),
+          el('div', { className:'grid cards-3' },
+            statCard('Wedding Countdown', calcCountdown(), state.settings.weddingDate ? formatDatePretty(state.settings.weddingDate) : 'No date set'),
+            statCard('Invited People', String(guestSummary.totalInvitedPeople)),
+            statCard('RSVP Yes', String(guestSummary.rsvp.Yes), 'People confirmed')
+          ),
+          el('div', { className:'muted-row' },
+            el('span', { text: 'Loaded from: ' + state.meta.lastLoadedSource }),
+            el('span', { text: 'Last saved: ' + formatDateTime(state.meta.lastSavedAt) })
+          )
+        );
+
+        const tools = el('div', { className:'toolbar' },
+          el('button', { className:'btn secondary', type:'button', text:'Export JSON', onClick: exportJSON }),
+          el('button', { className:'btn secondary', type:'button', text:'Import JSON', onClick: importJSON }),
+          el('button', { className:'btn danger', type:'button', text:'Reset Planner', onClick: resetAllData })
+        );
+        const toolsCard = el('div', { className:'card' },
+          sectionShell('Data Tools', 'Export a backup, restore from JSON, or reset locally saved data', tools),
+          el('div', { className:'note-box' },
+            el('div', { text: 'This planner works fully offline. Everything is stored in your browser using localStorage with a backup key and debounced auto-save.' })
+          )
+        );
+
+        const guestCard = el('div', { className:'card' },
+          sectionShell('Guest Summary', 'RSVP and invitation overview'),
+          el('div', { className:'grid cards-4' },
+            statCard('Bride Side', String(guestSummary.byGuestOf.Bride.people), guestSummary.byGuestOf.Bride.count + ' guest entries'),
+            statCard('Groom Side', String(guestSummary.byGuestOf.Groom.people), guestSummary.byGuestOf.Groom.count + ' guest entries'),
+            statCard('Both', String(guestSummary.byGuestOf.Both.people), guestSummary.byGuestOf.Both.count + ' guest entries'),
+            statCard('RSVP Pending', String(guestSummary.rsvp.Pending))
+          )
+        );
+
+        panel.append(
+          topStats,
+          el('div', { style:{ height:'16px' } }),
+          el('div', { className:'grid cards-2' }, countdownCard, toolsCard),
+          el('div', { style:{ height:'16px' } }),
+          guestCard
+        );
+      }
+
+      function renderPlanner(){
+        const panel = qs('#panel-planner');
+        panel.replaceChildren();
+        const totals = calcPlannerTotals();
+        const top = el('div', { className:'card' },
+          sectionShell('Planner', 'Budget line items, vendors, payment progress, and final spend',
+            el('div', { className:'toolbar' },
+              el('button', { className:'btn', type:'button', text:'+ Add Planner Row', onClick: ()=>addRow('planner') })
+            )
+          ),
+          el('div', { className:'grid cards-5' },
+            statCard('Total Budget', formatCurrency(totals.totalBudget)),
+            statCard('Total Spend', formatCurrency(totals.totalSpend)),
+            statCard('Paid So Far', formatCurrency(totals.paidSoFar)),
+            statCard('Left of Budget', formatCurrency(totals.leftOfBudget)),
+            statCard('% Spent', formatPercent(totals.percentSpent))
+          )
+        );
+
+        const wrap = el('div', { className:'table-wrap' });
+        const table = el('table');
+        const thead = el('thead');
+        const headRow = el('tr');
+        [
+          'Description','Type','Vendor Name','Contact','Website','Due Date','Paid Date','Paid in Full',
+          'Budget','Paid So Far','Actual','Over / Under','% of Total Budget','% of Total Spend','Actions'
+        ].forEach(h=> headRow.appendChild(el('th', { text:h })));
+        thead.appendChild(headRow);
+        const tbody = el('tbody');
+
+        state.planner.forEach(row => {
+          const tr = el('tr');
+          const budget = safeNumber(row.budget);
+          const actual = safeNumber(row.actual);
+          const overUnder = actual - budget;
+          const pctBudget = totals.totalBudget > 0 ? budget / totals.totalBudget : 0;
+          const pctSpend = totals.totalSpend > 0 ? actual / totals.totalSpend : 0;
+
+          const cells = [];
+          cells.push(makeTextInput(row.description, e => { row.description = trimString(e.target.value); scheduleSave(); updateHeader(); }));
+          cells.push(makeSelect(row.type, state.categories.map(c=>c.name), e => { row.type = trimString(e.target.value); scheduleSave(); renderAll(); }));
+          cells.push(makeTextInput(row.vendorName, e => { row.vendorName = trimString(e.target.value); scheduleSave(); }));
+          cells.push(makeTextInput(row.contact, e => { row.contact = trimString(e.target.value); scheduleSave(); }));
+          cells.push(makeTextInput(row.website, e => { row.website = trimString(e.target.value); scheduleSave(); }, { type:'url' }));
+          cells.push(makeTextInput(row.dueDate, e => { row.dueDate = safeDate(e.target.value); scheduleSave(); }, { type:'date' }));
+          cells.push(makeTextInput(row.paidDate, e => { row.paidDate = safeDate(e.target.value); scheduleSave(); }, { type:'date' }));
+          cells.push(makeCheckbox(row.paidInFull, e => { row.paidInFull = !!e.target.checked; scheduleSave(); }));
+          cells.push(makeTextInput(String(row.budget || ''), e => { row.budget = safeNumber(e.target.value); scheduleSave(); renderAll(); }, { type:'number', min:0, step:'0.01' }));
+          cells.push(makeTextInput(String(row.paidSoFar || ''), e => { row.paidSoFar = safeNumber(e.target.value); scheduleSave(); renderAll(); }, { type:'number', min:0, step:'0.01' }));
+          cells.push(makeTextInput(String(row.actual || ''), e => { row.actual = safeNumber(e.target.value); scheduleSave(); renderAll(); }, { type:'number', min:0, step:'0.01' }));
+
+          cells.forEach(cell => tr.appendChild(el('td', null, cell)));
+          tr.appendChild(el('td', { className:'readonly', text: formatCurrency(overUnder) }));
+          tr.appendChild(el('td', { className:'readonly', text: formatPercent(pctBudget) }));
+          tr.appendChild(el('td', { className:'readonly', text: formatPercent(pctSpend) }));
+          tr.appendChild(el('td', null, el('button', { className:'btn secondary small', type:'button', text:'Delete', onClick:()=>deleteRow('planner', row.id) })));
+          tbody.appendChild(tr);
+        });
+        table.append(thead, tbody);
+        wrap.appendChild(table);
+
+        panel.append(top, el('div',{style:{height:'16px'}}), el('div', { className:'card' }, wrap));
+      }
+
+      function renderGuestList(){
+        const panel = qs('#panel-guest-list');
+        panel.replaceChildren();
+        const summary = calcGuestSummary();
+        const card = el('div', { className:'card' },
+          sectionShell('Guest List', 'Track invitations, RSVP status, meal notes, and table assignment',
+            el('div', { className:'toolbar' },
+              el('button', { className:'btn', type:'button', text:'+ Add Guest', onClick: ()=>addRow('guestList') })
+            )
+          ),
+          el('div', { className:'grid cards-4' },
+            statCard('Total Invited People', String(summary.totalInvitedPeople)),
+            statCard('RSVP Yes', String(summary.rsvp.Yes)),
+            statCard('RSVP No', String(summary.rsvp.No)),
+            statCard('RSVP Pending', String(summary.rsvp.Pending))
+          ),
+          el('div', { className:'muted-row' },
+            el('span', { text:'Bride: ' + summary.byGuestOf.Bride.count + ' entries / ' + summary.byGuestOf.Bride.people + ' people' }),
+            el('span', { text:'Groom: ' + summary.byGuestOf.Groom.count + ' entries / ' + summary.byGuestOf.Groom.people + ' people' }),
+            el('span', { text:'Both: ' + summary.byGuestOf.Both.count + ' entries / ' + summary.byGuestOf.Both.people + ' people' })
+          )
+        );
+
+        const wrap = el('div', { className:'table-wrap' });
+        const table = el('table');
+        const thead = el('thead');
+        const headRow = el('tr');
+        ['Guests','No of People','Guest of','Address','Invite Sent','RSVP','Dietary','Notes','Table No','Actions'].forEach(h => headRow.appendChild(el('th',{text:h})));
+        thead.appendChild(headRow);
+        const tbody = el('tbody');
+
+        state.guestList.forEach(row => {
+          const tr = el('tr');
+          tr.appendChild(el('td', null, makeTextInput(row.guests, e => { row.guests = trimString(e.target.value); scheduleSave(); renderAll(); })));
+          tr.appendChild(el('td', null, makeTextInput(String(row.noOfPeople), e => { row.noOfPeople = Math.max(1, safeInteger(e.target.value) || 1); scheduleSave(); renderAll(); }, { type:'number', min:1, step:1 })));
+          tr.appendChild(el('td', null, makeSelect(row.guestOf, GUEST_OF_OPTIONS, e => { row.guestOf = e.target.value; scheduleSave(); renderAll(); })));
+          tr.appendChild(el('td', null, makeTextInput(row.address, e => { row.address = trimString(e.target.value); scheduleSave(); })));
+          tr.appendChild(el('td', null, makeTextInput(row.inviteSent, e => { row.inviteSent = e.target.value; scheduleSave(); }, { type:'date' })));
+          tr.appendChild(el('td', null, makeSelect(row.rsvp, RSVP_OPTIONS, e => { row.rsvp = e.target.value; scheduleSave(); renderAll(); })));
+          tr.appendChild(el('td', null, makeTextInput(row.dietary, e => { row.dietary = trimString(e.target.value); scheduleSave(); })));
+          tr.appendChild(el('td', null, makeTextInput(row.notes, e => { row.notes = trimString(e.target.value); scheduleSave(); })));
+
+          const tableSelect = el('select', { onChange: e => { row.tableNo = e.target.value ? safeInteger(e.target.value) : ''; scheduleSave(); renderAll(); } });
+          tableSelect.appendChild(el('option', { value:'', text:'Unassigned' }));
+          for (let i=1;i<=24;i++) tableSelect.appendChild(el('option', { value:String(i), text:String(i) }));
+          tableSelect.value = row.tableNo === '' ? '' : String(row.tableNo);
+          tr.appendChild(el('td', null, tableSelect));
+          tr.appendChild(el('td', null, el('button', { className:'btn secondary small', type:'button', text:'Delete', onClick:()=>deleteRow('guestList', row.id) })));
+          tbody.appendChild(tr);
+        });
+
+        table.append(thead, tbody);
+        wrap.appendChild(table);
+        panel.append(card, el('div',{style:{height:'16px'}}), el('div',{className:'card'}, wrap));
+      }
+
+      function renderSeating(){
+        const panel = qs('#panel-seating');
+        panel.replaceChildren();
+        const assignedPeople = state.guestList.filter(g => g.tableNo !== '').reduce((sum,g)=>sum + (safeInteger(g.noOfPeople) || 1), 0);
+        const unassigned = state.guestList.filter(g => g.tableNo === '');
+        const card = el('div', { className:'card' },
+          sectionShell('Seating', 'A simple table view based on the Guest List assignments'),
+          el('div', { className:'grid cards-3' },
+            statCard('Total Seated People', String(assignedPeople)),
+            statCard('Unassigned Guest Entries', String(unassigned.length)),
+            statCard('Tables', '24')
+          )
+        );
+
+        const unassignedCard = el('div', { className:'card' },
+          sectionShell('Unassigned Guests', 'Assign guests to a table and the seating cards update automatically'),
+          unassigned.length ? el('div', null, unassigned.map(g => {
+            const row = el('div', { className:'guest-chip' },
+              el('div', null,
+                el('div', { text:g.guests || 'Untitled guest' }),
+                el('small', { text:(g.noOfPeople || 1) + ' people' })
+              )
+            );
+            const select = el('select', { onChange: e => {
+              g.tableNo = e.target.value ? safeInteger(e.target.value) : '';
+              scheduleSave();
+              renderAll();
+            }});
+            select.appendChild(el('option', { value:'', text:'Unassigned' }));
+            for(let i=1;i<=24;i++) select.appendChild(el('option', { value:String(i), text:'Table ' + i }));
+            select.value = '';
+            row.appendChild(select);
+            return row;
+          })) : el('div', { className:'note-box', text:'Everyone is assigned to a table.' })
+        );
+
+        const grid = el('div', { className:'seating-grid' });
+        for(let tableNo=1; tableNo<=24; tableNo++){
+          const guests = state.guestList.filter(g => g.tableNo === tableNo);
+          const seatedPeople = guests.reduce((sum,g)=>sum + (safeInteger(g.noOfPeople) || 1), 0);
+          const tableCard = el('div', { className:'table-card' },
+            el('h4', { text:'Table ' + tableNo }),
+            el('div', { className:'subtle', text: seatedPeople + ' people seated' })
+          );
+          if (!guests.length) {
+            tableCard.appendChild(el('div', { className:'note-box', text:'No one assigned yet.' }));
+          } else {
+            guests.forEach(g => {
+              const chip = el('div', { className:'guest-chip' },
+                el('div', null,
+                  el('div', { text:g.guests || 'Untitled guest' }),
+                  el('small', { text:(g.noOfPeople || 1) + ' people' })
+                )
+              );
+              const select = el('select', { onChange: e => {
+                g.tableNo = e.target.value ? safeInteger(e.target.value) : '';
+                scheduleSave();
+                renderAll();
+              }});
+              select.appendChild(el('option', { value:'', text:'Unassigned' }));
+              for(let i=1;i<=24;i++) select.appendChild(el('option', { value:String(i), text:'Table ' + i }));
+              select.value = g.tableNo === '' ? '' : String(g.tableNo);
+              chip.appendChild(select);
+              tableCard.appendChild(chip);
+            });
+          }
+          grid.appendChild(tableCard);
+        }
+
+        panel.append(card, el('div',{style:{height:'16px'}}), unassignedCard, el('div',{style:{height:'16px'}}), grid);
+      }
+
+      function renderGiftList(){
+        const panel = qs('#panel-gift-list');
+        panel.replaceChildren();
+        const total = calcGiftTotal();
+        const top = el('div', { className:'card' },
+          sectionShell('Gift List', 'Track gifts, sources, links, and expected spend',
+            el('div', { className:'toolbar' },
+              el('button', { className:'btn', type:'button', text:'+ Add Gift', onClick: ()=>addRow('giftList') })
+            )
+          ),
+          el('div', { className:'grid cards-4' },
+            statCard('Gift List Value', formatCurrency(total)),
+            statCard('Gift Items', String(state.giftList.length))
+          )
+        );
+        const wrap = el('div', { className:'table-wrap' });
+        const table = el('table');
+        const thead = el('thead', null, el('tr', null,
+          el('th',{text:'Gift'}),el('th',{text:'Shop'}),el('th',{text:'Link'}),el('th',{text:'Price'}),el('th',{text:'Guest'}),el('th',{text:'Comment'}),el('th',{text:'Actions'})
+        ));
+        const tbody = el('tbody');
+        state.giftList.forEach(row => {
+          const tr = el('tr');
+          tr.appendChild(el('td', null, makeTextInput(row.gift, e => { row.gift = trimString(e.target.value); scheduleSave(); })));
+          tr.appendChild(el('td', null, makeTextInput(row.shop, e => { row.shop = trimString(e.target.value); scheduleSave(); })));
+          tr.appendChild(el('td', null, makeTextInput(row.link, e => { row.link = trimString(e.target.value); scheduleSave(); }, { type:'url' })));
+          tr.appendChild(el('td', null, makeTextInput(String(row.price || ''), e => { row.price = safeNumber(e.target.value); scheduleSave(); renderAll(); }, { type:'number', min:0, step:'0.01' })));
+          tr.appendChild(el('td', null, makeTextInput(row.guest, e => { row.guest = trimString(e.target.value); scheduleSave(); })));
+          tr.appendChild(el('td', null, makeTextInput(row.comment, e => { row.comment = trimString(e.target.value); scheduleSave(); })));
+          tr.appendChild(el('td', null, el('button', { className:'btn secondary small', type:'button', text:'Delete', onClick:()=>deleteRow('giftList', row.id) })));
+          tbody.appendChild(tr);
+        });
+        table.append(thead, tbody);
+        wrap.appendChild(table);
+        panel.append(top, el('div',{style:{height:'16px'}}), el('div',{className:'card'}, wrap));
+      }
+
+      function renderTodoList(){
+        const panel = qs('#panel-to-do-list');
+        panel.replaceChildren();
+
+        const filterWrap = el('div', { className:'toolbar' });
+        filterWrap.appendChild(el('span', { className:'subtle', text:'Filter by status:' }));
+        const filterSelect = el('select', { onChange: () => renderTodoList() });
+        ['All'].concat(STATUS_OPTIONS).forEach(opt => filterSelect.appendChild(el('option', { value:opt, text:opt })));
+        filterSelect.value = state._todoFilter || 'All';
+        filterSelect.addEventListener('change', (e)=>{ state._todoFilter = e.target.value; });
+        filterWrap.appendChild(filterSelect);
+        filterWrap.appendChild(el('button', { className:'btn', type:'button', text:'+ Add Task', onClick: ()=>addRow('todoList') }));
+
+        const top = el('div', { className:'card' },
+          sectionShell('To Do List', 'See what needs attention and what is already finished', filterWrap)
+        );
+
+        const wrap = el('div', { className:'table-wrap' });
+        const table = el('table');
+        table.appendChild(el('thead', null, el('tr', null,
+          el('th',{text:'Time Before Wedding'}),
+          el('th',{text:'Item'}),
+          el('th',{text:'To Do By'}),
+          el('th',{text:'Status'}),
+          el('th',{text:'Completed Date'}),
+          el('th',{text:'Actions'})
+        )));
+        const tbody = el('tbody');
+        const filterValue = state._todoFilter || 'All';
+        const today = todayISO();
+
+        state.todoList
+          .filter(row => filterValue === 'All' ? true : row.status === filterValue)
+          .forEach(row => {
+            const tr = el('tr');
+            const overdue = row.status !== 'Done' && row.toDoBy && row.toDoBy < today;
+            if (overdue) tr.classList.add('overdue');
+            tr.appendChild(el('td', null, makeTextInput(row.timeBeforeWedding, e => { row.timeBeforeWedding = trimString(e.target.value); scheduleSave(); })));
+            tr.appendChild(el('td', null, makeTextInput(row.item, e => { row.item = trimString(e.target.value); scheduleSave(); })));
+            tr.appendChild(el('td', null, makeTextInput(row.toDoBy, e => { row.toDoBy = safeDate(e.target.value); scheduleSave(); renderAll(); }, { type:'date' })));
+            tr.appendChild(el('td', null, makeSelect(row.status, STATUS_OPTIONS, e => {
+              row.status = e.target.value;
+              if (row.status === 'Done' && !row.completedDate) row.completedDate = todayISO();
+              scheduleSave();
+              renderAll();
+            })));
+            tr.appendChild(el('td', null, makeTextInput(row.completedDate, e => { row.completedDate = safeDate(e.target.value); scheduleSave(); }, { type:'date' })));
+            tr.appendChild(el('td', null, el('button', { className:'btn secondary small', type:'button', text:'Delete', onClick:()=>deleteRow('todoList', row.id) })));
+            tbody.appendChild(tr);
+          });
+
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+
+        panel.append(top, el('div',{style:{height:'16px'}}), el('div',{className:'card'}, wrap), el('div',{style:{height:'12px'}}), el('div',{className:'subtle', text:'Overdue tasks are highlighted until marked Done.'}));
+      }
+
+      function renderVenueComparison(){
+        const panel = qs('#panel-venue-comparison');
+        panel.replaceChildren();
+
+        const top = el('div', { className:'card' },
+          sectionShell('Venue Comparison', 'Compare up to six venues side by side')
+        );
+
+        const wrap = el('div', { className:'table-wrap' });
+        const table = el('table', { className:'comparison-table' });
+        const theadRow = el('tr');
+        theadRow.appendChild(el('th', { text:'Attribute' }));
+        state.venueComparison.forEach(v => {
+          theadRow.appendChild(el('th', { text:'Venue ' + v.label }));
+        });
+        table.appendChild(el('thead', null, theadRow));
+        const tbody = el('tbody');
+
+        VENUE_ATTRS.forEach(attr => {
+          const tr = el('tr');
+          tr.appendChild(el('td', { className:'readonly', text: attr.label }));
+          state.venueComparison.forEach(v => {
+            const td = el('td');
+            const isScore = attr.key === 'score';
+            const input = makeTextInput(v[attr.key], e => {
+              v[attr.key] = isScore ? (e.target.value === '' ? '' : Math.min(10, safeNumber(e.target.value))) : trimString(e.target.value);
+              scheduleSave();
+            }, isScore ? { type:'number', min:1, max:10, step:1 } : (attr.key === 'link' ? { type:'url' } : {}));
+            td.appendChild(input);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        panel.append(top, el('div',{style:{height:'16px'}}), el('div',{className:'card'}, wrap));
+      }
+
+      function renderSchedule(){
+        const panel = qs('#panel-schedule');
+        panel.replaceChildren();
+        state.schedule.sort((a,b)=>parseTimeValue(a.time)-parseTimeValue(b.time));
+
+        const top = el('div', { className:'card' },
+          sectionShell('Schedule', 'Timeline for the day. Rows auto-sort by time.',
+            el('div', { className:'toolbar' },
+              el('button', { className:'btn', type:'button', text:'+ Add Schedule Row', onClick: ()=>addRow('schedule') })
+            )
+          )
+        );
+        const wrap = el('div', { className:'table-wrap' });
+        const table = el('table');
+        table.appendChild(el('thead', null, el('tr', null,
+          el('th',{text:'Time'}),
+          el('th',{text:'Duration'}),
+          el('th',{text:'Description'}),
+          el('th',{text:'Location'}),
+          el('th',{text:'Actions'})
+        )));
+        const tbody = el('tbody');
+        state.schedule.forEach(row => {
+          const tr = el('tr');
+          tr.appendChild(el('td', null, makeTextInput(row.time, e => { row.time = safeTime(e.target.value); state.schedule.sort((a,b)=>parseTimeValue(a.time)-parseTimeValue(b.time)); scheduleSave(); renderAll(); }, { type:'time' })));
+          tr.appendChild(el('td', null, makeTextInput(row.duration, e => { row.duration = trimString(e.target.value); scheduleSave(); })));
+          tr.appendChild(el('td', null, makeTextInput(row.description, e => { row.description = trimString(e.target.value); scheduleSave(); })));
+          tr.appendChild(el('td', null, makeTextInput(row.location, e => { row.location = trimString(e.target.value); scheduleSave(); })));
+          tr.appendChild(el('td', null, el('button', { className:'btn secondary small', type:'button', text:'Delete', onClick:()=>deleteRow('schedule', row.id) })));
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        panel.append(top, el('div',{style:{height:'16px'}}), el('div',{className:'card'}, wrap));
+      }
+
+      function renderCategories(){
+        const panel = qs('#panel-categories');
+        panel.replaceChildren();
+        const top = el('div', { className:'card' },
+          sectionShell('Categories', 'Manage the dropdown values used in the Planner tab',
+            el('div', { className:'toolbar' },
+              el('button', { className:'btn', type:'button', text:'+ Add Category', onClick: () => {
+                state.categories.push(normalizeCategoryRow({ id:uid('cat'), name:'New Category', color:'#CFE0D4' }));
+                scheduleSave();
+                renderAll();
+              } })
+            )
+          )
+        );
+
+        const wrap = el('div', { className:'table-wrap' });
+        const table = el('table');
+        table.appendChild(el('thead', null, el('tr', null,
+          el('th',{text:'Color'}),
+          el('th',{text:'Name'}),
+          el('th',{text:'Used In Planner'}),
+          el('th',{text:'Actions'})
+        )));
+        const tbody = el('tbody');
+
+        state.categories.forEach(cat => {
+          const useCount = state.planner.filter(p => p.type === cat.name).length;
+          const tr = el('tr');
+          const colorInput = makeTextInput(cat.color, e => {
+            const v = trimString(e.target.value).toUpperCase();
+            cat.color = /^#[0-9A-F]{6}$/.test(v) ? v : cat.color;
+            e.target.value = cat.color;
+            scheduleSave();
+            renderAll();
+          });
+          colorInput.setAttribute('placeholder', '#AABBCC');
+
+          const nameInput = makeTextInput(cat.name, e => {
+            const oldName = cat.name;
+            cat.name = trimString(e.target.value);
+            if (oldName && cat.name && oldName !== cat.name) {
+              state.planner.forEach(item => { if (item.type === oldName) item.type = cat.name; });
+            }
+            scheduleSave();
+            renderAll();
+          });
+
+          tr.appendChild(el('td', null,
+            el('div', { className:'pill' },
+              el('span', { className:'pill-dot', style:{ background:cat.color } }),
+              colorInput
+            )
+          ));
+          tr.appendChild(el('td', null, nameInput));
+          tr.appendChild(el('td', { className:'readonly', text:String(useCount) }));
+          tr.appendChild(el('td', null, el('button', {
+            className:'btn secondary small',
+            type:'button',
+            text:'Delete',
+            onClick: () => {
+              if (useCount > 0) {
+                const ok = confirm('This category is currently used in ' + useCount + ' planner rows. Delete anyway? Those rows will be set blank.');
+                if (!ok) return;
+                state.planner.forEach(item => { if (item.type === cat.name) item.type = ''; });
+              }
+              state.categories = state.categories.filter(c => c.id !== cat.id);
+              scheduleSave();
+              renderAll();
+            }
+          })));
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+
+        panel.append(top, el('div',{style:{height:'16px'}}), el('div',{className:'card'}, wrap));
+      }
+
+      function renderHowTo(){
+        const panel = qs('#panel-how-to');
+        panel.replaceChildren();
+        const card = el('div', { className:'card' },
+          sectionShell('How To', 'A lightweight guide inspired by an instructions sheet'),
+          el('div', { className:'grid cards-2' },
+            el('div', { className:'note-box' },
+              el('strong', { text:'1. Set your basics' }),
+              el('div', { text:'Add partner names, choose a currency, pick a theme, and set the wedding date so the countdown works.' })
+            ),
+            el('div', { className:'note-box' },
+              el('strong', { text:'2. Build your budget' }),
+              el('div', { text:'Use Planner for all line items. Budget, Paid So Far, and Actual automatically roll up to the dashboard totals.' })
+            ),
+            el('div', { className:'note-box' },
+              el('strong', { text:'3. Manage guests and seating' }),
+              el('div', { text:'Enter each guest group, RSVP, and party size in Guest List. Seating automatically reflects the assigned table number.' })
+            ),
+            el('div', { className:'note-box' },
+              el('strong', { text:'4. Protect your data' }),
+              el('div', { text:'The app auto-saves locally with a backup key. Use Export JSON regularly if you want an extra manual backup file.' })
+            )
+          )
+        );
+        panel.append(card);
+      }
+
+      function exportJSON(){
+        const payload = deepClone(state);
+        payload.meta.lastSavedAt = new Date().toISOString();
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = el('a', { href:url, download:'wedding-planner-export.json' });
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url), 500);
+      }
+
+      function importJSON(){
+        const input = el('input', { type:'file', accept:'application/json' });
+        input.addEventListener('change', () => {
+          const file = input.files && input.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || '{}'));
+              const normalized = normalizeState(parsed);
+              const ok = confirm('Import this JSON and overwrite your current planner data on this device?');
+              if (!ok) return;
+              state = normalized;
+              applyTheme(state.settings.themeId);
+              persistState();
+              renderAll();
+              handleRoute();
+            } catch(err) {
+              alert('That JSON file could not be imported.');
+            }
+          };
+          reader.readAsText(file);
+        });
+        input.click();
+      }
+
+      function resetAllData(){
+        const first = confirm('Reset all wedding planner data on this device?');
+        if (!first) return;
+        const second = confirm('This clears current local data and restores default demo data. Continue?');
+        if (!second) return;
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(BACKUP_KEY);
+        state = normalizeState(defaultState());
+        applyTheme(state.settings.themeId);
+        persistState();
+        renderAll();
+        location.hash = '#dashboard';
+      }
+
+      function renderAll(){
+        updateHeader();
+        renderDashboard();
+        renderPlanner();
+        renderGuestList();
+        renderSeating();
+        renderGiftList();
+        renderTodoList();
+        renderVenueComparison();
+        renderSchedule();
+        renderCategories();
+        renderHowTo();
+        handleRoute();
+      }
+
+      let state = loadState();
+
+      buildGlobalControls();
+      buildTabs();
+      applyTheme(state.settings.themeId);
+      updateHeader();
+      renderAll();
+
+      window.addEventListener('hashchange', handleRoute);
+      if (!location.hash) location.hash = '#dashboard';
+      handleRoute();
+
+      if (!state.meta.lastSavedAt) scheduleSave();
+    })();
+  </script>
+</body>
+</html>
